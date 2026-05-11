@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOTUL — เรียงคำสิ!</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;700&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #E60012;
+    --red-dark: #b80010;
+    --black: #111111;
+    --white: #ffffff;
+    --gray-100: #f5f5f5;
+    --gray-200: #e8e8e8;
+    --gray-400: #aaaaaa;
+    --gray-600: #666666;
+    --green-bg: #e6f4e6;
+    --green-text: #1a6e1a;
+    --red-bg: #fde8e8;
+    --red-text: #a00;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--black);
+    color: var(--white);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 60px;
+  }
+
+  /* HEADER BANNER */
+  .top-banner {
+    width: 100%;
+    background: var(--red);
+    padding: 18px 24px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .brand {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 32px;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+  .brand span { color: #ffcc00; }
+  .game-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.85);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* CONTAINER */
+  .container {
+    width: 100%;
+    max-width: 560px;
+    padding: 0 20px;
+  }
+
+  /* SCORE BAR */
+  .score-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .score-card {
+    background: #1e1e1e;
+    border: 1px solid #2e2e2e;
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    text-align: center;
+  }
+  .score-label {
+    font-size: 11px;
+    color: var(--gray-400);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+  .score-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1;
+  }
+  .score-val.highlight { color: var(--red); }
+
+  /* PROGRESS */
+  .progress-wrap { margin-bottom: 20px; }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--gray-400);
+    margin-bottom: 6px;
+  }
+  .progress-bar {
+    width: 100%;
+    height: 5px;
+    background: #2e2e2e;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--red);
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    border-radius: var(--radius-lg);
+    padding: 22px 20px 20px;
+  }
+  .q-number {
+    font-size: 11px;
+    color: var(--red);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .q-hint {
+    font-size: 16px;
+    color: var(--white);
+    line-height: 1.75;
+    margin-bottom: 22px;
+    font-weight: 400;
+  }
+
+  /* ANSWER ROW */
+  .section-label {
+    font-size: 11px;
+    color: var(--gray-400);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .answer-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 52px;
+    align-items: flex-end;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #2a2a2a;
+  }
+  .answer-slot {
+    min-width: 48px;
+    height: 46px;
+    padding: 0 10px;
+    border-bottom: 2px solid #444;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--white);
+    cursor: pointer;
+    transition: border-color 0.15s;
+    border-radius: 0;
+  }
+  .answer-slot.filled {
+    border-color: var(--red);
+    color: #fff;
+  }
+  .answer-slot:empty { border-color: #333; }
+
+  /* LETTER POOL */
+  .letter-pool {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 52px;
+    margin-bottom: 20px;
+  }
+  .letter-btn {
+    min-width: 48px;
+    height: 46px;
+    padding: 0 12px;
+    border: 1px solid #3a3a3a;
+    border-radius: var(--radius);
+    background: #252525;
+    color: var(--white);
+    font-size: 16px;
+    font-weight: 500;
+    font-family: 'Sarabun', sans-serif;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .letter-btn:hover {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+    transform: translateY(-2px);
+  }
+  .letter-btn.used {
+    opacity: 0.15;
+    pointer-events: none;
+    transform: none;
+  }
+
+  /* BUTTONS */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+  }
+  .btn-check {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: var(--radius);
+    background: var(--red);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: 'Sarabun', sans-serif;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-check:hover { background: var(--red-dark); transform: translateY(-1px); }
+  .btn-check:active { transform: scale(0.98); }
+  .btn-clear {
+    padding: 12px 18px;
+    border: 1px solid #3a3a3a;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--gray-400);
+    font-size: 15px;
+    font-family: 'Sarabun', sans-serif;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-clear:hover { border-color: #666; color: #ccc; }
+
+  /* FEEDBACK */
+  .feedback {
+    font-size: 14px;
+    font-weight: 500;
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    margin-top: 14px;
+    display: none;
+    line-height: 1.6;
+  }
+  .feedback.correct {
+    background: var(--green-bg);
+    color: var(--green-text);
+    display: block;
+  }
+  .feedback.wrong {
+    background: var(--red-bg);
+    color: var(--red-text);
+    display: block;
+  }
+
+  /* NEXT BUTTON */
+  .btn-next {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #3a3a3a;
+    border-radius: var(--radius);
+    background: #252525;
+    color: var(--white);
+    font-size: 15px;
+    font-weight: 500;
+    font-family: 'Sarabun', sans-serif;
+    cursor: pointer;
+    margin-top: 12px;
+    display: none;
+    transition: all 0.15s;
+  }
+  .btn-next:hover { background: #333; border-color: #555; }
+
+  /* END SCREEN */
+  .end-screen {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .end-icon { font-size: 52px; margin-bottom: 16px; }
+  .end-label {
+    font-size: 13px;
+    color: var(--gray-400);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .end-score {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 72px;
+    font-weight: 900;
+    color: var(--red);
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+  .end-msg {
+    font-size: 16px;
+    color: var(--gray-400);
+    line-height: 1.8;
+    margin-bottom: 28px;
+  }
+  .btn-restart {
+    padding: 14px 36px;
+    border: none;
+    border-radius: var(--radius);
+    background: var(--red);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: 'Sarabun', sans-serif;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-restart:hover { background: var(--red-dark); transform: translateY(-2px); }
+</style>
+</head>
+<body>
+
+<div class="top-banner">
+  <div class="brand">MOT<span>U</span>L</div>
+  <div class="game-title">เรียงคำสิ! 🏍️</div>
+</div>
+
+<div class="container">
+  <div class="score-bar">
+    <div class="score-card">
+      <div class="score-label">ด่านที่</div>
+      <div class="score-val highlight" id="qnum">1</div>
+    </div>
+    <div class="score-card">
+      <div class="score-label">คะแนน</div>
+      <div class="score-val" id="score">0</div>
+    </div>
+    <div class="score-card">
+      <div class="score-label">ถูก</div>
+      <div class="score-val" id="correct">0</div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-info">
+      <span id="prog-text">ด่านที่ 1 จาก 20</span>
+      <span id="prog-pct">5%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="prog" style="width:5%"></div>
+    </div>
+  </div>
+
+  <div id="game-area">
+    <div class="question-card">
+      <div class="q-number" id="q-label">ด่านที่ 1</div>
+      <div class="q-hint" id="q-hint">…</div>
+
+      <div class="section-label">เรียงคำตอบที่นี่ (กดช่องเพื่อถอดออก)</div>
+      <div class="answer-row" id="answer-row"></div>
+
+      <div class="section-label">ตัวอักษรที่มี</div>
+      <div class="letter-pool" id="letter-pool"></div>
+
+      <div class="btn-row">
+        <button class="btn-clear" onclick="clearAnswer()">ล้างทั้งหมด</button>
+        <button class="btn-check" onclick="checkAnswer()">✓ ตรวจคำตอบ</button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">ด่านต่อไป →</button>
+    </div>
+  </div>
+
+  <div class="end-screen" id="end-screen">
+    <div class="end-icon">🏁</div>
+    <div class="end-label">คะแนนสุดท้าย</div>
+    <div class="end-score" id="end-score">0/20</div>
+    <div class="end-msg" id="end-msg">…</div>
+    <button class="btn-restart" onclick="restartGame()">เล่นใหม่อีกครั้ง</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  { hint: "ของเหลวสำคัญที่ช่วยหล่อลื่นชิ้นส่วนภายในเครื่องยนต์ ขาดมันไปเครื่องพังแน่นอน 🔧", syllables: ["น้ำ","มัน","เครื่อง"] },
+  { hint: "การนำรถไปให้ช่างเปลี่ยนของเหลวหล่อลื่นตามระยะทางที่กำหนด ⏱️", syllables: ["ถ่าย","น้ำ","มัน"] },
+  { hint: "ชิ้นส่วนที่ใช้กรองสิ่งสกปรกออกจากน้ำมันเครื่อง ต้องเปลี่ยนทุกครั้งที่ถ่ายน้ำมัน 🧹", syllables: ["กรอง","น้ำ","มัน"] },
+  { hint: "น้ำมันที่ผ่านกระบวนการสังเคราะห์ทางวิทยาศาสตร์ ให้สมรรถนะสูงกว่าน้ำมันธรรมดา ⚗️", syllables: ["น้ำ","มัน","สัง","เคราะห์"] },
+  { hint: "ค่าที่บอกความข้นหรือเหลวของน้ำมัน เช่น 10W-40 หรือ 15W-50 📊", syllables: ["ค่า","ความ","หนืด"] },
+  { hint: "ยานพาหนะสองล้อใช้เครื่องยนต์ นิยมขี่ทั้งในเมืองและต่างจังหวัด 🏍️", syllables: ["รถ","มอ","เตอร์","ไซค์"] },
+  { hint: "ระบบส่งกำลังจากเครื่องยนต์ไปยังล้อ ต้องกดก่อนเปลี่ยนเกียร์เสมอ 🔩", syllables: ["คลัตช์"] },
+  { hint: "เครื่องยนต์ที่ขับเคลื่อนด้วยไฟฟ้าแทนน้ำมัน กำลังมาแรงในยุคนี้ ⚡", syllables: ["เครื่อง","ยนต์","ไฟ","ฟ้า"] },
+  { hint: "การดูแลรักษารถตามกำหนดเพื่อให้เครื่องยนต์ทำงานได้มีประสิทธิภาพ 🛠️", syllables: ["บำ","รุง","รักษา"] },
+  { hint: "กีฬามอเตอร์สปอร์ตที่ต้องการน้ำมันพิเศษคุณภาพสูง Motul ดังในสนามนี้มาก 🏆", syllables: ["แข่ง","รถ"] },
+  { hint: "ส่วนประกอบที่เคลื่อนที่ขึ้นลงภายในกระบอกสูบ ทำให้เครื่องยนต์ทำงานได้ 🔁", syllables: ["ลูก","สูบ"] },
+  { hint: "ชิ้นส่วนหมุนที่ช่วยแปลงพลังงานจากเครื่องยนต์เป็นการเคลื่อนที่ของรถ ⚙️", syllables: ["เพลา","ข้อ","เหวี่ยง"] },
+  { hint: "ระบบที่ช่วยลดความร้อนของเครื่องยนต์ไม่ให้ร้อนเกินไประหว่างขับขี่ 🌡️", syllables: ["ระบบ","หล่อ","เย็น"] },
+  { hint: "การตรวจเช็กและปรับตั้งเครื่องยนต์ให้ทำงานได้อย่างถูกต้องสมบูรณ์ 🔍", syllables: ["ตั้ง","เครื่อง"] },
+  { hint: "น้ำมันชนิดพิเศษที่ใช้หล่อลื่นระบบเกียร์และเฟืองของรถ 🫙", syllables: ["น้ำ","มัน","เกียร์"] },
+  { hint: "อุปกรณ์ที่วัดความดันของลมในยาง ต้องเช็กสม่ำเสมอเพื่อความปลอดภัย 🔘", syllables: ["เกจ","วัด","ลม"] },
+  { hint: "ยางที่อยู่ด้านหน้าของรถมอเตอร์ไซค์ ช่วยในการบังคับทิศทาง 🛞", syllables: ["ยาง","หน้า"] },
+  { hint: "อุปกรณ์นิรภัยสำคัญที่นักขี่ต้องสวมทุกครั้งก่อนออกขี่รถ ⛑️", syllables: ["หมวก","กัน","น็อค"] },
+  { hint: "ระบบที่ช่วยชะลอและหยุดรถได้อย่างปลอดภัย ต้องตรวจสอบผ้าเบรกสม่ำเสมอ 🛑", syllables: ["ระบบ","เบรก"] },
+  { hint: "เส้นทางยาวไกลที่นักขี่มอเตอร์ไซค์ชอบออกไปท่องเที่ยวด้วยกันเป็นกลุ่ม 🛣️", syllables: ["ทริป","ทัวร์","ริ่ง"] },
+];
+
+const TOTAL = questions.length;
+let current = 0, scoreCount = 0, correctCount = 0;
+let selectedIndices = [], shuffledSyllables = [], answered = false;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function loadQuestion() {
+  answered = false;
+  selectedIndices = [];
+  const q = questions[current];
+  const pct = Math.round((current + 1) / TOTAL * 100);
+
+  document.getElementById('q-label').textContent = `ด่านที่ ${current + 1} จาก ${TOTAL}`;
+  document.getElementById('q-hint').textContent = q.hint;
+  document.getElementById('qnum').textContent = current + 1;
+  document.getElementById('prog').style.width = pct + '%';
+  document.getElementById('prog-text').textContent = `ด่านที่ ${current + 1} จาก ${TOTAL}`;
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('btn-next').style.display = 'none';
+
+  shuffledSyllables = shuffle([...q.syllables]);
+  let tries = 0;
+  while (q.syllables.length > 1 && shuffledSyllables.join('') === q.syllables.join('') && tries < 20) {
+    shuffledSyllables = shuffle([...q.syllables]);
+    tries++;
+  }
+  renderPool();
+  renderAnswer();
+}
+
+function renderPool() {
+  const pool = document.getElementById('letter-pool');
+  pool.innerHTML = '';
+  shuffledSyllables.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'letter-btn' + (selectedIndices.includes(i) ? ' used' : '');
+    btn.textContent = s;
+    btn.onclick = () => selectSyllable(i);
+    pool.appendChild(btn);
+  });
+}
+
+function renderAnswer() {
+  const row = document.getElementById('answer-row');
+  const q = questions[current];
+  row.innerHTML = '';
+  for (let i = 0; i < q.syllables.length; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'answer-slot' + (selectedIndices[i] !== undefined ? ' filled' : '');
+    if (selectedIndices[i] !== undefined) slot.textContent = shuffledSyllables[selectedIndices[i]];
+    slot.onclick = ((idx) => () => removeAt(idx))(i);
+    row.appendChild(slot);
+  }
+}
+
+function selectSyllable(poolIdx) {
+  if (answered) return;
+  if (selectedIndices.length >= questions[current].syllables.length) return;
+  if (selectedIndices.includes(poolIdx)) return;
+  selectedIndices.push(poolIdx);
+  renderPool();
+  renderAnswer();
+}
+
+function removeAt(slotIdx) {
+  if (answered) return;
+  if (selectedIndices[slotIdx] === undefined) return;
+  selectedIndices.splice(slotIdx, 1);
+  renderPool();
+  renderAnswer();
+}
+
+function clearAnswer() {
+  if (answered) return;
+  selectedIndices = [];
+  renderPool();
+  renderAnswer();
+}
+
+function checkAnswer() {
+  if (answered) return;
+  const q = questions[current];
+  if (selectedIndices.length < q.syllables.length) {
+    document.getElementById('feedback').className = 'feedback wrong';
+    document.getElementById('feedback').textContent = 'ยังเรียงไม่ครบทุกพยางค์เลย! ลองใหม่นะ 😅';
+    return;
+  }
+  const typed = selectedIndices.map(i => shuffledSyllables[i]).join('');
+  const correctAns = q.syllables.join('');
+  answered = true;
+  if (typed === correctAns) {
+    correctCount++;
+    scoreCount += 10;
+    document.getElementById('feedback').className = 'feedback correct';
+    document.getElementById('feedback').textContent = `✅ ถูกต้อง! คำตอบคือ "${correctAns}" +10 คะแนน`;
+  } else {
+    document.getElementById('feedback').className = 'feedback wrong';
+    document.getElementById('feedback').textContent = `❌ ไม่ถูกนะ! คำตอบที่ถูกคือ "${correctAns}"`;
+  }
+  document.getElementById('score').textContent = scoreCount;
+  document.getElementById('correct').textContent = correctCount;
+  document.getElementById('btn-next').style.display = 'block';
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= TOTAL) {
+    showEnd();
+  } else {
+    loadQuestion();
+  }
+}
+
+function showEnd() {
+  document.getElementById('game-area').style.display = 'none';
+  document.getElementById('end-screen').style.display = 'block';
+  document.getElementById('end-score').textContent = correctCount + '/' + TOTAL;
+  let msg = '';
+  if (correctCount === TOTAL) msg = 'เพอร์เฟกต์! คุณคือสุดยอดเซียนน้ำมัน Motul ตัวจริง 🏆';
+  else if (correctCount >= 16) msg = 'เก่งมากเลย! ความรู้เรื่องเครื่องยนต์แน่นมากเลยนะ 👍';
+  else if (correctCount >= 10) msg = 'ผ่านได้! แต่ยังมีอีกหลายคำให้ฝึกนะ 😎';
+  else msg = 'ลองเล่นใหม่แล้วค่อยๆ เรียนรู้ไปด้วยกันนะ 🔧';
+  document.getElementById('end-msg').textContent = msg;
+}
+
+function restartGame() {
+  current = 0; scoreCount = 0; correctCount = 0;
+  document.getElementById('game-area').style.display = 'block';
+  document.getElementById('end-screen').style.display = 'none';
+  document.getElementById('score').textContent = 0;
+  document.getElementById('correct').textContent = 0;
+  loadQuestion();
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
